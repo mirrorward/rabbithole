@@ -2576,16 +2576,19 @@ impl AppState {
                         }
                     });
                 }
+                // With nothing held, the Looking Glass pane already says
+                // "No directory answered" with a Try again, and the status
+                // bar repeats it; a toast on top would be the third telling
+                // (and sits over the column headings). Only a kept list,
+                // which looks healthy, needs the warning.
                 let held_live =
                     source.with_untracked(|s| *s != crate::servers::DirectorySource::Seeded);
-                app.notify(
-                    crate::toasts::ToastKind::Warn,
-                    if held_live {
-                        "Couldn\u{2019}t refresh the list. Showing the last one.".to_string()
-                    } else {
-                        "Couldn\u{2019}t reach a directory.".to_string()
-                    },
-                );
+                if held_live {
+                    app.notify(
+                        crate::toasts::ToastKind::Warn,
+                        "Couldn\u{2019}t refresh the list. Showing the last one.".to_string(),
+                    );
+                }
                 loading.set(false);
             });
         }

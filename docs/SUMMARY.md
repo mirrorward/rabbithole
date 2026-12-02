@@ -24,6 +24,12 @@
 - [Deployment](deployment.md)
 - [Legacy surfaces & default ports](legacy-surfaces.md)
 - [Constrained / RF links (LoRa)](deployment-lora.md)
+- [Hotline account administration](hotline-account-admin.md)
+- [Hotline upload checkpoints](hotline-upload-resume.md)
+- [Importing offline replies (QWK/REP)](qwk-reply-import.md)
+- [Federation ingest policy](federation-ingest-policy.md)
+- [Directory signatures & saved listings](directory-verification.md)
+- [Transfer verification details](transfer-verification.md)
 
 # Design & decisions
 
@@ -36,3 +42,10 @@
 - [Legacy line protocols](research/07-legacy-line-protocols.md)
 - [Security & federation](research/08-security-federation.md)
 - [Reticulum / RNS decision](research/reticulum-decision.md)
+- [Client experience spec](design/client-experience.md)
+- [The admin console](design/admin-console.md)
+- [Desktop & mobile shell](design/desktop-shell-scaffold.md)
+- [Native swarm backend](design/native-swarm-backend.md)
+- [Server-to-server transfers](design/server-to-server-transfers.md)
+- [Federated board follow-ups](design/board-followup-flood.md)
+- [Snapshot downloads](design/snapshot-download.md)
