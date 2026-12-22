@@ -1266,7 +1266,7 @@ pub fn You() -> impl IntoView {
         <StatusBar/>
         <main class="rh-body" id=a11y::MAIN_ID tabindex="-1">
             <h1 class="rh-visually-hidden" id=a11y::VIEW_TITLE_ID tabindex="-1">"You"</h1>
-            <section class="rh-panel">
+            <section class="rh-panel rh-you-page">
                 <Show
                     when=move || app.you.get().is_some()
                     fallback=|| view! {
