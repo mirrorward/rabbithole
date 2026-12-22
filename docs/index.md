@@ -26,14 +26,19 @@ docs in the repository. Build it locally with `mdbook build docs` (or
 - **Operating a server** — [deployment](deployment.md), the [legacy-surfaces
   matrix](legacy-surfaces.md) (every listener, its port, enable key, min-role,
   and rate-limit classes), and a [constrained/RF-link budget
-  guide](deployment-lora.md) for running over Reticulum on LoRa-class radios.
-- **Design & decisions** — the research briefs behind the design and the
+  guide](deployment-lora.md) for running over Reticulum on LoRa-class radios,
+  plus focused operator notes (Hotline accounts and upload resume, QWK/REP
+  reply import, federation ingest policy, directory signatures, and transfer
+  verification).
+- **Design & decisions** — the research briefs behind the design, the
   architecture decision records (e.g. the [Reticulum
-  path](research/reticulum-decision.md)).
+  path](research/reticulum-decision.md)), and the design specs for the
+  [client experience](design/client-experience.md), the [admin
+  console](design/admin-console.md), and the subsystems still being built.
 
 ## Status (honest)
 
-As of **0.191.0**, RabbitHole is pre-1.0 and moves fast; the wire may change between minor
+As of **0.268.0**, RabbitHole is pre-1.0 and moves fast; the wire may change between minor
 versions (the proto registry test guards against *accidental* breakage — see
 [versioning](protocol/versioning.md)). Waves 0–14 are substantially landed:
 the native RHP server and its surfaces (accounts/personas/TOTP, chat/rooms/DMs

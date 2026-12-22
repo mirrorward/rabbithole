@@ -65,11 +65,11 @@ impl ToastQueue {
     pub fn push(&mut self, kind: ToastKind, text: impl Into<String>) -> u64 {
         let text = text.into();
         // The same news twice is once. A reconnect loop that fails four
-        // times used to stack four identical "session expired" toasts.
-        if let Some(last) = self.items.last() {
-            if last.kind == kind && last.text == text {
-                return last.id;
-            }
+        // times used to stack four identical "session expired" toasts, and a
+        // repeat with another toast in between ("Couldn't reach a directory",
+        // "Signed in", "Couldn't reach a directory") still stacked two.
+        if let Some(live) = self.items.iter().find(|t| t.kind == kind && t.text == text) {
+            return live.id;
         }
         let id = self.next_id;
         self.next_id += 1;
@@ -113,6 +113,14 @@ mod tests {
         q.push(ToastKind::Warn, "Connection lost.");
         q.push(ToastKind::Info, "Connection lost.");
         assert_eq!(q.items.len(), 3);
+        // A repeat of a toast that is still up, with others in between, is
+        // still the same news.
+        let c = q.push(ToastKind::Warn, "Your session expired.");
+        assert_eq!(c, a);
+        assert_eq!(q.items.len(), 3);
+        // Once dismissed, it may come back.
+        q.dismiss(a);
+        assert_ne!(q.push(ToastKind::Warn, "Your session expired."), a);
     }
 
     #[test]
