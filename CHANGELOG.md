@@ -33,6 +33,39 @@ message families were first defined.
   `#[non_exhaustive]` discipline, and the registry-golden tripwire).
 - This changelog.
 
+## [0.269.0] - 2026-12-22
+
+**Upgrading:** building from source now needs **Rust 1.94** or newer. This
+release moves to newer SQLite and cryptography libraries; back up a burrow's
+data directory (`burrow ctl backup`, or copy `--data-dir` while it is
+stopped) before updating a live server.
+
+- Security: Rust dependencies upgraded so `cargo audit` is clean again
+  (quinn, rustls, curve25519-dalek, libsqlite3-sys, tokio and others) (#11).
+- Web client polish: quieter directory errors, fixed live-radio strip,
+  calmer accent on room tabs and filters, toasts moved off the header, a
+  quieter Leave button, and a tidier You page (#9, #10).
+- Docs site: operator notes and design specs added to the book's
+  navigation (#9).
+- Federation: bidirectional catalog sync, missed-history recovery,
+  live ingest budgets and denies (RH-66, RH-68, RH-73).
+- Legacy: Hotline account removal, persisted access masks and upload
+  checkpoints; QWK/REP reply import over telnet ZMODEM (RH-27, RH-33,
+  RH-35, RH-36, RH-91, RH-92).
+- Swarm and files: CBOR manifest interchange, per-unit source availability,
+  per-attempt verification diagnostics, live class rate overrides (RH-6,
+  RH-7, RH-8, RH-61).
+- Directory: clients verify signed listings and offline proofs (RH-78).
+- Hardening: file visibility and drop-box protection (RH-168, RH-169,
+  RH-170), throttled federation and binkp auth failures (RH-117, RH-118,
+  RH-166), atomic recovery codes (RH-165), telnet second-factor login and
+  sanitized labels (RH-30, RH-167), IPv6 feed checks (RH-87).
+- Chat and search: live room lists and membership (RH-12), ordered
+  moderation notices (RH-164), FTS5 file metadata search (RH-5).
+- Plus radio request queues and ducking, account-scoped burrow themes,
+  feed polling, tracker gossip and QWK fixes (RH-44, RH-72, RH-76, RH-86,
+  RH-89, RH-93, RH-96, RH-99, RH-116, RH-140 and others).
+
 ## [0.63.0] - 2026-07-03
 - Docs refresh: flagship config, Reticulum (RNS) decision record, and marking
   the reticulum-rs spike decision landed.
