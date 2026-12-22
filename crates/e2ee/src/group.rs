@@ -51,7 +51,7 @@
 use std::collections::HashMap;
 
 use ed25519_dalek::{Signer, Verifier};
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use serde::{Deserialize, Serialize};
 
 use crate::aead;
@@ -132,7 +132,7 @@ struct OwnSenderState {
 }
 
 impl OwnSenderState {
-    fn generate<R: RngCore + CryptoRng>(rng: &mut R) -> Self {
+    fn generate<R: CryptoRng>(rng: &mut R) -> Self {
         let mut chain_key = [0u8; 32];
         rng.fill_bytes(&mut chain_key);
         Self {
@@ -175,7 +175,7 @@ impl GroupSession {
     ///
     /// After construction, obtain [`GroupSession::distribution_message`] and send
     /// it to every other member so they can decrypt this member's messages.
-    pub fn new<R: RngCore + CryptoRng>(group_id: GroupId, self_id: MemberId, rng: &mut R) -> Self {
+    pub fn new<R: CryptoRng>(group_id: GroupId, self_id: MemberId, rng: &mut R) -> Self {
         Self {
             group_id,
             self_id,
@@ -362,7 +362,7 @@ impl GroupSession {
     /// chain keys the removed member holds are useless against the new chain.
     /// After calling this, send [`GroupSession::distribution_message`] to the
     /// surviving members.
-    pub fn rekey<R: RngCore + CryptoRng>(&mut self, rng: &mut R) {
+    pub fn rekey<R: CryptoRng>(&mut self, rng: &mut R) {
         self.own = OwnSenderState::generate(rng);
     }
 }

@@ -5,8 +5,10 @@
 //! configured profile is raised, [`needs_rehash`] lets login paths upgrade
 //! hashes transparently.
 
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt, SaltString};
 use argon2::{Algorithm, Argon2, Params, Version};
+use rand::rngs::SysRng;
+use rand_core::{Rng, UnwrapErr};
 
 /// Memory cost in KiB (64 MiB).
 pub const MEMORY_KIB: u32 = 64 * 1024;
@@ -34,7 +36,9 @@ fn argon2() -> Argon2<'static> {
 /// Hash a password with the current profile. Returns a PHC string
 /// (`$argon2id$v=19$m=65536,t=3,p=1$...`).
 pub fn hash_password(password: &str) -> Result<String, PasswordError> {
-    let salt = SaltString::generate(&mut rand::rngs::OsRng);
+    let mut salt = [0u8; Salt::RECOMMENDED_LENGTH];
+    UnwrapErr(SysRng).fill_bytes(&mut salt);
+    let salt = SaltString::encode_b64(&salt).map_err(PasswordError::Hash)?;
     argon2()
         .hash_password(password.as_bytes(), &salt)
         .map(|h| h.to_string())

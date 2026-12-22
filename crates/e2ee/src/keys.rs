@@ -15,7 +15,7 @@
 //!
 //! [RFC 7748]: https://www.rfc-editor.org/rfc/rfc7748
 
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use serde::{Deserialize, Serialize};
 use x25519_dalek::StaticSecret;
 
@@ -56,7 +56,7 @@ pub struct KeyPair {
 
 impl KeyPair {
     /// Generate a fresh key pair from a caller-supplied CSPRNG.
-    pub fn generate<R: RngCore + CryptoRng>(rng: &mut R) -> Self {
+    pub fn generate<R: CryptoRng>(rng: &mut R) -> Self {
         let secret = StaticSecret::random_from_rng(rng);
         let public = PublicKey::from(x25519_dalek::PublicKey::from(&secret));
         Self { secret, public }

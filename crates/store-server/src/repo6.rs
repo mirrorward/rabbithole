@@ -2,7 +2,7 @@
 //! ratings, and search. Bytes live in the blob store; these rows are the
 //! browsable projection.
 
-use sqlx::Row;
+use sqlx::{AssertSqlSafe, Row};
 
 use crate::{SqlitePool, StoreError};
 
@@ -81,7 +81,8 @@ fn row_to_node(r: &sqlx::sqlite::SqliteRow) -> FileNodeRow {
 }
 
 /// Reusable node projection: base columns plus a rating average/count so a
-/// single read carries display-ready metadata.
+/// single read carries display-ready metadata. Queries append only fixed SQL to
+/// it and bind every value, which is what their `AssertSqlSafe` relies on.
 const NODE_SELECT: &str = "SELECT n.*, a.slug AS area_slug,
     COALESCE((SELECT AVG(stars) FROM file_ratings r WHERE r.node_id = n.id), 0.0) AS rating_avg,
     (SELECT COUNT(*) FROM file_ratings r WHERE r.node_id = n.id) AS rating_count
@@ -314,7 +315,7 @@ impl FilesRepo<'_> {
 
     pub async fn node_by_id(&self, id: i64) -> Result<Option<FileNodeRow>, StoreError> {
         let sql = format!("{NODE_SELECT} WHERE n.id = ?");
-        Ok(sqlx::query(&sql)
+        Ok(sqlx::query(AssertSqlSafe(sql))
             .bind(id)
             .fetch_optional(self.0)
             .await?
@@ -344,7 +345,7 @@ impl FilesRepo<'_> {
         let sql = format!(
             "{NODE_SELECT} WHERE n.blob_id = ? AND n.kind = 1 ORDER BY n.id DESC LIMIT ? OFFSET ?"
         );
-        Ok(sqlx::query(&sql)
+        Ok(sqlx::query(AssertSqlSafe(sql))
             .bind(&blob_id[..])
             .bind(limit)
             .bind(skip)
@@ -361,7 +362,7 @@ impl FilesRepo<'_> {
         path: &str,
     ) -> Result<Option<FileNodeRow>, StoreError> {
         let sql = format!("{NODE_SELECT} WHERE n.area_id = ? AND n.path = ?");
-        Ok(sqlx::query(&sql)
+        Ok(sqlx::query(AssertSqlSafe(sql))
             .bind(area_id)
             .bind(path)
             .fetch_optional(self.0)
@@ -380,7 +381,7 @@ impl FilesRepo<'_> {
         let rows = match parent_id {
             Some(pid) => {
                 let sql = format!("{NODE_SELECT} WHERE n.area_id = ? AND n.parent_id = ? {order}");
-                sqlx::query(&sql)
+                sqlx::query(AssertSqlSafe(sql))
                     .bind(area_id)
                     .bind(pid)
                     .fetch_all(self.0)
@@ -389,7 +390,10 @@ impl FilesRepo<'_> {
             None => {
                 let sql =
                     format!("{NODE_SELECT} WHERE n.area_id = ? AND n.parent_id IS NULL {order}");
-                sqlx::query(&sql).bind(area_id).fetch_all(self.0).await?
+                sqlx::query(AssertSqlSafe(sql))
+                    .bind(area_id)
+                    .fetch_all(self.0)
+                    .await?
             }
         };
         Ok(rows.iter().map(row_to_node).collect())
@@ -616,7 +620,7 @@ impl FilesRepo<'_> {
              )
              ORDER BY n.created_at DESC, n.id DESC LIMIT ?5"
         );
-        let rows = sqlx::query(&sql)
+        let rows = sqlx::query(AssertSqlSafe(sql))
             .bind(area_id)
             .bind(like)
             .bind(before.map(|c| c.0))

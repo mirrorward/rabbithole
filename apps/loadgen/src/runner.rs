@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 
 use rabbithole_core::{Client, ClientError};
 use rabbithole_proto::chat::ChatMessage;
@@ -315,7 +315,7 @@ async fn session_task(
                 metrics.add(&metrics.reconnects, 1);
                 // Short jittered backoff before redialing.
                 let mut rng = StdRng::seed_from_u64(idx as u64 ^ 0x5eed);
-                let backoff = Duration::from_millis(250 + rng.gen_range(0..250));
+                let backoff = Duration::from_millis(250 + rng.random_range(0..250));
                 tokio::select! {
                     _ = tokio::time::sleep(backoff) => {}
                     _ = stop.wait_for(|s| *s) => break,
@@ -402,10 +402,10 @@ async fn drive_session(
         // still exercise every session's send path; later ticks jitter
         // across [min_gap, max_gap].
         let wait = if seq == 0 {
-            Duration::from_millis(rng.gen_range(0..500))
+            Duration::from_millis(rng.random_range(0..500))
         } else {
             let (lo, hi) = (min_gap.as_millis() as u64, max_gap.as_millis() as u64);
-            Duration::from_millis(rng.gen_range(lo..=hi.max(lo)))
+            Duration::from_millis(rng.random_range(lo..=hi.max(lo)))
         };
         tokio::select! {
             _ = tokio::time::sleep(wait) => {}
@@ -429,7 +429,7 @@ async fn drive_session(
         let do_chat = match cfg.scenario {
             Scenario::Idle => false,
             Scenario::Chat => true,
-            Scenario::Mixed => rng.gen_bool(0.2),
+            Scenario::Mixed => rng.random_bool(0.2),
         };
         if do_chat {
             chat_tick(idx, seq, &me, cfg, metrics, &mut client, &mut echoed_once).await?;

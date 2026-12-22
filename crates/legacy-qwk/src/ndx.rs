@@ -60,7 +60,9 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<NdxRecord>, QwkError> {
         });
     }
     let records = bytes
-        .chunks_exact(RECORD)
+        .as_chunks::<RECORD>()
+        .0
+        .iter()
         .map(|c| NdxRecord {
             number: mbf::decode([c[0], c[1], c[2], c[3]]),
             conference: c[4],

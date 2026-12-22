@@ -785,7 +785,10 @@ mod tests {
             let px = icon_rgba(size);
             assert_eq!(px.len(), size as usize * size as usize * 4);
             // Every pixel fully opaque: maskable icons must not rely on alpha.
-            assert!(px.chunks_exact(4).all(|p| p[3] == 0xff), "{size} opaque");
+            assert!(
+                px.as_chunks::<4>().0.iter().all(|p| p[3] == 0xff),
+                "{size} opaque"
+            );
             // The corner is the untouched accent field...
             assert_eq!(px[..3], ICON_FIELD, "{size} corner");
             // ...and the centre is the hole.

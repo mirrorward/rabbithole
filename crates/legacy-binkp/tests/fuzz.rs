@@ -104,7 +104,7 @@ fn session_survives_random_event_storms() {
         };
         let _ = s.start();
         for _ in 0..40 {
-            let event = if rng.next_u8() % 3 == 0 {
+            let event = if rng.next_u8().is_multiple_of(3) {
                 let n = usize::from(rng.next_u8()) % 32;
                 Event::Data(rng.buf(n))
             } else {

@@ -33,7 +33,7 @@ use rabbithole_e2ee::{
 };
 use rabbithole_proto::dm::{EncryptedPayload, PrekeyPrologue};
 use rabbithole_proto::keybundle::{KeyBundle, KeyBundlePublish};
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 pub use rabbithole_e2ee::Error as E2eeError;
 
@@ -56,7 +56,7 @@ pub struct E2eeIdentity {
 
 impl E2eeIdentity {
     /// Generate a fresh identity (identity key, signing key, signed prekey).
-    pub fn generate<R: RngCore + CryptoRng>(rng: &mut R) -> Self {
+    pub fn generate<R: CryptoRng>(rng: &mut R) -> Self {
         Self {
             identity: IdentityKeyPair::generate(rng),
             signing: SigningKeyPair::generate(rng),
@@ -91,10 +91,7 @@ impl E2eeIdentity {
     /// Generate `n` fresh one-time prekey pairs. The caller publishes the public
     /// halves (via [`E2eeIdentity::publish`]) and may keep the pairs; the 3-DH
     /// handshake never needs the secrets, so dropping them is safe.
-    pub fn generate_one_time_prekeys<R: RngCore + CryptoRng>(
-        rng: &mut R,
-        n: usize,
-    ) -> Vec<PreKeyPair> {
+    pub fn generate_one_time_prekeys<R: CryptoRng>(rng: &mut R, n: usize) -> Vec<PreKeyPair> {
         (0..n).map(|_| PreKeyPair::generate(rng)).collect()
     }
 
@@ -115,7 +112,7 @@ impl E2eeIdentity {
 }
 
 /// A live Double Ratchet session with one peer, ready to encrypt/decrypt DMs.
-pub struct E2eeSession<R: RngCore + CryptoRng> {
+pub struct E2eeSession<R: CryptoRng> {
     inner: Session<R>,
     /// The X3DH prologue to attach to the FIRST outgoing message. `Some` on a
     /// freshly-initiated session until the first [`E2eeSession::encrypt`];
@@ -123,7 +120,7 @@ pub struct E2eeSession<R: RngCore + CryptoRng> {
     pending_prologue: Option<PrekeyPrologue>,
 }
 
-impl<R: RngCore + CryptoRng> E2eeSession<R> {
+impl<R: CryptoRng> E2eeSession<R> {
     /// Initiator side: establish a session toward a peer from their fetched
     /// [`KeyBundle`]. Verifies the signed-prekey signature before proceeding.
     ///

@@ -11,7 +11,7 @@ publish.workspace = true
 rabbithole-proto.workspace = true
 rabbithole-e2ee.workspace = true
 postcard.workspace = true
-ed25519-dalek = { version = "2", default-features = false }
+ed25519-dalek = { version = "3", default-features = false }
 rand_core.workspace = true
 serde.workspace = true
 thiserror.workspace = true

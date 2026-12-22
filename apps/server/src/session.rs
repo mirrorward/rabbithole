@@ -104,6 +104,12 @@ fn only_looking(needed: Caps) -> bool {
     needed.0 & !looking.0 == 0
 }
 
+/// Fill `buf` from the OS CSPRNG.
+pub(crate) fn fill_random(buf: &mut [u8]) {
+    use rand::rand_core::{Rng, UnwrapErr};
+    UnwrapErr(rand::rngs::SysRng).fill_bytes(buf);
+}
+
 /// The channel binder for key-auth on a connection: this server's TLS cert
 /// fingerprint over QUIC (so a relayed proof signed for a *different* burrow's
 /// cert fails verification), or the zero binder over WebSocket (which can't
@@ -173,7 +179,7 @@ pub async fn run_session(
                     verified_pubkey = None;
                     challenge_nonce = client_pubkey.map(|_| {
                         let mut n = [0u8; 32];
-                        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut n);
+                        fill_random(&mut n);
                         n
                     });
                     let cfg = shared.config.read();

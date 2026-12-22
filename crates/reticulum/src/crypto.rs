@@ -28,6 +28,8 @@
 use chacha20poly1305::aead::Aead;
 use chacha20poly1305::{ChaCha20Poly1305, Key, KeyInit, Nonce};
 use hkdf::Hkdf;
+use rand::rngs::SysRng;
+use rand_core::UnwrapErr;
 use sha2::Sha256;
 use x25519_dalek::{EphemeralSecret, PublicKey as XPublicKey};
 
@@ -85,8 +87,7 @@ fn derive_key(shared: &[u8; 32], salt: &[u8]) -> [u8; 32] {
 
 /// Encrypt `plaintext` for `recipient`, producing a self-contained token.
 pub fn encrypt(recipient: &PublicIdentity, plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
-    let rng = rand::rngs::OsRng;
-    let ephemeral = EphemeralSecret::random_from_rng(rng);
+    let ephemeral = EphemeralSecret::random_from_rng(&mut UnwrapErr(SysRng));
     let ephemeral_public = XPublicKey::from(&ephemeral);
 
     let recipient_x = recipient.x25519_public();

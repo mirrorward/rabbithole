@@ -5,7 +5,8 @@
 //! live sessions); lookups hash the presented token and compare in
 //! constant time.
 
-use rand::RngCore;
+use rand::rngs::SysRng;
+use rand_core::{Rng, UnwrapErr};
 use subtle::ConstantTimeEq;
 
 /// A bearer session token (the secret the client holds).
@@ -17,7 +18,7 @@ pub struct SessionToken {
 impl SessionToken {
     pub fn generate() -> Self {
         let mut bytes = [0u8; 32];
-        rand::rngs::OsRng.fill_bytes(&mut bytes);
+        UnwrapErr(SysRng).fill_bytes(&mut bytes);
         Self { bytes }
     }
 

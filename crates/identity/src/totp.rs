@@ -6,7 +6,8 @@
 //! store layer additionally wraps them at rest).
 
 use data_encoding::BASE32_NOPAD;
-use rand::RngCore;
+use rand::rngs::SysRng;
+use rand_core::{Rng, UnwrapErr};
 use totp_rs::{Algorithm, TOTP};
 
 #[derive(Debug, thiserror::Error)]
@@ -26,7 +27,7 @@ impl TotpEnrollment {
     /// Generate a fresh 160-bit secret.
     pub fn generate(issuer: &str, account_label: &str) -> Self {
         let mut secret = vec![0u8; 20];
-        rand::rngs::OsRng.fill_bytes(&mut secret);
+        UnwrapErr(SysRng).fill_bytes(&mut secret);
         Self::from_secret(&secret, issuer, account_label).expect("fresh secret is valid")
     }
 
@@ -81,7 +82,7 @@ pub fn generate_recovery_codes(count: usize) -> Vec<(String, [u8; 32])> {
     (0..count)
         .map(|_| {
             let mut raw = [0u8; 10];
-            rand::rngs::OsRng.fill_bytes(&mut raw);
+            UnwrapErr(SysRng).fill_bytes(&mut raw);
             // Format as xxxxx-xxxxx-xxxx from base32 for easy human entry.
             let code = BASE32_NOPAD.encode(&raw).to_lowercase();
             let code = format!("{}-{}-{}", &code[0..5], &code[5..10], &code[10..16]);

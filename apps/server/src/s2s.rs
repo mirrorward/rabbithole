@@ -256,9 +256,8 @@ fn resource(area: &str, path: Option<&str>) -> String {
 }
 
 fn nonce() -> [u8; 16] {
-    use rand::RngCore;
     let mut n = [0u8; 16];
-    rand::rngs::OsRng.fill_bytes(&mut n);
+    crate::session::fill_random(&mut n);
     n
 }
 
