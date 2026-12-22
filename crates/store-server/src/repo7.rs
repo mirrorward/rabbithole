@@ -2,7 +2,7 @@
 //! set, and the blake3 hash-deny list. The audit trail is the existing
 //! `audit_log` table via [`crate::repo::AuditRepo`].
 
-use sqlx::Row;
+use sqlx::{AssertSqlSafe, Row};
 
 use crate::{SqlitePool, StoreError};
 
@@ -151,13 +151,14 @@ impl ReportsRepo<'_> {
     ) -> Result<bool, StoreError> {
         let terminal = state == REPORT_RESOLVED || state == REPORT_DISMISSED;
         // `from` has at most a few entries; build the IN list inline.
+        // Only `?` placeholders are interpolated; every value is bound.
         let placeholders = vec!["?"; from.len().max(1)].join(", ");
         let sql = format!(
             "UPDATE reports SET state = ?, resolver = ?, resolution = ?,
                  resolved_at = CASE WHEN ? THEN unixepoch() ELSE NULL END
              WHERE id = ? AND state IN ({placeholders})"
         );
-        let mut q = sqlx::query(&sql)
+        let mut q = sqlx::query(AssertSqlSafe(sql))
             .bind(state as i64)
             .bind(resolver)
             .bind(resolution)

@@ -24,7 +24,7 @@
 
 use std::collections::HashMap;
 
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use serde::{Deserialize, Serialize};
 
 use crate::aead;
@@ -81,7 +81,7 @@ fn associated_data(ad: &[u8], header: &Header) -> Vec<u8> {
 /// Generic over the RNG so callers control the entropy source (native clients pass
 /// the OS RNG; tests inject a seeded RNG for determinism). The RNG is used only
 /// when the session generates a new ratchet key during a DH-ratchet step.
-pub struct Session<R: RngCore + CryptoRng> {
+pub struct Session<R: CryptoRng> {
     /// Our current ratchet key pair (`DHs`).
     dhs: KeyPair,
     /// Their current ratchet public key (`DHr`).
@@ -106,7 +106,7 @@ pub struct Session<R: RngCore + CryptoRng> {
     rng: R,
 }
 
-impl<R: RngCore + CryptoRng> Session<R> {
+impl<R: CryptoRng> Session<R> {
     /// Default bound on stored skipped message keys (DoS protection).
     pub const DEFAULT_MAX_SKIP: u32 = 1000;
 

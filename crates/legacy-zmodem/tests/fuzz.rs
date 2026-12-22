@@ -114,7 +114,7 @@ fn session_survives_random_event_storms() {
     for _ in 0..200 {
         let mut rx = Receiver::new();
         for _ in 0..40 {
-            let event = if rng.next_u8() % 2 == 0 {
+            let event = if rng.next_u8().is_multiple_of(2) {
                 let frame_type = FrameType::ALL[usize::from(rng.next_u8()) % 18];
                 RecvEvent::Header(Header::with_pos(frame_type, u32::from(rng.next_u8())))
             } else {

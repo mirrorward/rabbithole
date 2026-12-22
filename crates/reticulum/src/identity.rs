@@ -15,7 +15,8 @@
 //! (`TRUNCATED_HASHLENGTH = 128 bits`).
 
 use ed25519_dalek::{Signer, SigningKey, Verifier, VerifyingKey};
-use rand_core::RngCore;
+use rand::rngs::SysRng;
+use rand_core::{Rng, UnwrapErr};
 use sha2::{Digest, Sha256};
 use x25519_dalek::{PublicKey as XPublicKey, StaticSecret};
 
@@ -41,9 +42,9 @@ pub struct Identity {
 impl Identity {
     /// Generate a fresh identity from the OS CSPRNG.
     pub fn generate() -> Self {
-        let mut rng = rand::rngs::OsRng;
+        let mut rng = UnwrapErr(SysRng);
         let signing = SigningKey::generate(&mut rng);
-        let encryption = StaticSecret::random_from_rng(rng);
+        let encryption = StaticSecret::random_from_rng(&mut rng);
         Self {
             signing,
             encryption,
@@ -180,7 +181,7 @@ pub(crate) fn hex_16(bytes: &[u8; IDENTITY_HASH_LENGTH]) -> String {
 
 /// Fill `buf` with cryptographically secure random bytes from the OS CSPRNG.
 pub(crate) fn fill_random(buf: &mut [u8]) {
-    rand::rngs::OsRng.fill_bytes(buf);
+    UnwrapErr(SysRng).fill_bytes(buf);
 }
 
 #[cfg(test)]

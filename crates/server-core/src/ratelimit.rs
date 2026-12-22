@@ -260,7 +260,7 @@ impl RateLimiter {
     fn decide(&self, key: LimitKey, policy: Policy, now_ms: u64, consume: bool) -> Decision {
         let mut inner = self.inner.lock();
         inner.checks = inner.checks.wrapping_add(1);
-        if inner.checks % SWEEP_EVERY == 0 {
+        if inner.checks.is_multiple_of(SWEEP_EVERY) {
             inner.buckets.retain(|_, b| !b.expired(now_ms));
         }
         if policy.capacity == 0 {

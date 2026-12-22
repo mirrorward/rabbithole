@@ -15,7 +15,7 @@
 //! tests inject a seeded RNG.
 
 use ed25519_dalek::{Signer, Verifier};
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 /// An Ed25519 signing key pair used to authenticate a peer's published prekeys.
 ///
@@ -26,7 +26,7 @@ pub struct SigningKeyPair(ed25519_dalek::SigningKey);
 
 impl SigningKeyPair {
     /// Generate a fresh signing key pair from a caller-supplied CSPRNG.
-    pub fn generate<R: RngCore + CryptoRng>(rng: &mut R) -> Self {
+    pub fn generate<R: CryptoRng>(rng: &mut R) -> Self {
         Self(ed25519_dalek::SigningKey::generate(rng))
     }
 

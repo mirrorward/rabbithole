@@ -83,7 +83,7 @@ pub const STATUS_BUSY: u8 = 5;
 
 /// The unit a [`HaveMap`] counts in, and the scheduler fetches in.
 pub const HAVE_UNIT: u64 = 1024 * 1024;
-const _: () = assert!(HAVE_UNIT % PEER_BLOCK_BYTES == 0);
+const _: () = assert!(HAVE_UNIT.is_multiple_of(PEER_BLOCK_BYTES));
 
 /// Largest [`HaveMap`] frame a fetcher reads: a bit per unit, for files up
 /// to 8 TiB.
@@ -112,7 +112,7 @@ impl HaveMap {
     pub fn whole(size: u64) -> Self {
         let units = size.div_ceil(HAVE_UNIT).max(1) as usize;
         let mut bits = vec![0xFF; units.div_ceil(8)];
-        if units % 8 != 0 {
+        if !units.is_multiple_of(8) {
             *bits.last_mut().expect("at least one byte") = (1u8 << (units % 8)) - 1;
         }
         HaveMap {
@@ -906,7 +906,7 @@ pub async fn fetch_have(
         };
     drop(conn);
     let map: HaveMap = postcard::from_bytes(&map).map_err(|e| PeerError::Verify(e.to_string()))?;
-    if map.unit == 0 || map.unit % PEER_BLOCK_BYTES != 0 {
+    if map.unit == 0 || !map.unit.is_multiple_of(PEER_BLOCK_BYTES) {
         return Err(PeerError::Verify(
             "a have-map in units that are not whole blocks".into(),
         ));

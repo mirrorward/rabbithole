@@ -42,7 +42,7 @@ members = [
 [workspace.package]
 version = "0.268.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.94"
 authors = ["RabbitHole contributors"]
 repository = "https://github.com/mirrorward/rabbithole"
 # license: TBD — see PLAN.md §16 (owner deciding)
@@ -97,6 +97,8 @@ bytes = "1"
 
 # networking
 quinn = "0.11"
+# Locked at 0.23.47: 0.23.48 deprecates the ring provider and 0.23.49 the default
+# config builders, so a later version fails `-D warnings` until we choose a provider.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 # async TLS-over-TCP for the NNTPS/STARTTLS listeners (ring-only, matching rustls)
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
@@ -107,8 +109,8 @@ tokio-tungstenite = "0.26"
 url = "2.5"
 
 # crypto & identity
-ed25519-dalek = { version = "2", features = ["rand_core", "zeroize"] }
-x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+ed25519-dalek = { version = "3", features = ["rand_core", "zeroize"] }
+x25519-dalek = { version = "3", features = ["static_secrets", "zeroize"] }
 chacha20poly1305 = "0.10"
 hkdf = "0.12"
 argon2 = "0.5"
@@ -121,15 +123,15 @@ hmac = "0.12"
 md-5 = "0.10"
 subtle = "2"
 zeroize = "1"
-rand = "0.8"
-rand_core = "0.6"
+rand = "0.10"
+rand_core = "0.10"
 getrandom = "0.2"
 totp-rs = { version = "5", features = ["gen_secret", "otpauth"] }
 data-encoding = "2"
 
 # storage
-rusqlite = { version = "0.32", features = ["bundled"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "sqlite", "macros", "migrate", "chrono"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "sqlite", "macros", "migrate", "chrono"] }
 
 # observability
 tracing = "0.1"

@@ -568,7 +568,7 @@ async fn maintenance(shared: Arc<Shared>) {
     loop {
         tokio::select! {
             _ = tick.tick() => {
-                if ticks % 12 == 0 {
+                if ticks.is_multiple_of(12) {
                     let blobs = shared.blobs.clone();
                     if let Ok(Ok(n)) = tokio::task::spawn_blocking(move || blobs.sweep_sidecars()).await {
                         if n > 0 {

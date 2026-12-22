@@ -6,6 +6,8 @@
 //! zeroized on drop.
 
 use ed25519_dalek::{Signer, Verifier};
+use rand::rngs::SysRng;
+use rand_core::UnwrapErr;
 use serde::{Deserialize, Serialize};
 
 /// A private Ed25519 identity key.
@@ -24,7 +26,7 @@ pub struct Signature(#[serde(with = "serde_bytes_64")] pub [u8; 64]);
 impl IdentityKey {
     /// Generate a fresh key from the OS RNG.
     pub fn generate() -> Self {
-        let mut rng = rand::rngs::OsRng;
+        let mut rng = UnwrapErr(SysRng);
         Self {
             signing: ed25519_dalek::SigningKey::generate(&mut rng),
         }

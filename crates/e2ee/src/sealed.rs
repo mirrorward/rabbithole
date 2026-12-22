@@ -12,7 +12,7 @@
 //!
 //! [sealed sender]: https://signal.org/blog/sealed-sender/
 
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use serde::{Deserialize, Serialize};
 
 use crate::aead;
@@ -38,7 +38,7 @@ fn sealed_ad(ad: &[u8], ephemeral_pub: &PublicKey) -> Vec<u8> {
 }
 
 /// Encrypt `plaintext` to `recipient_pub`, hiding the sender.
-pub fn sealed_seal<R: RngCore + CryptoRng>(
+pub fn sealed_seal<R: CryptoRng>(
     recipient_pub: &PublicKey,
     plaintext: &[u8],
     ad: &[u8],

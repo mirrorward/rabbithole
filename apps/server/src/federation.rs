@@ -387,9 +387,8 @@ async fn recv_fed<T: DeserializeOwned>(conn: &mut dyn Connection, message_type: 
 }
 
 fn random_nonce() -> [u8; 32] {
-    use rand::RngCore;
     let mut n = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut n);
+    crate::session::fill_random(&mut n);
     n
 }
 
