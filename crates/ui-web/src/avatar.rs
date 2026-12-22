@@ -505,7 +505,7 @@ mod public_icon_tests {
             assert_eq!((info.width, info.height), (64, 64));
             assert_eq!(info.color_type, png::ColorType::Rgba);
             let (r, g, b) = rgb(PALETTE[2]);
-            assert!(pixels.chunks_exact(4).any(|pixel| pixel == [r, g, b, 255]));
+            assert!(pixels.as_chunks::<4>().0.contains(&[r, g, b, 255]));
         }
         assert_eq!(
             glyph_png(GLYPH_COUNT, PALETTE.len()).unwrap(),

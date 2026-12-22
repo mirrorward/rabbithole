@@ -147,7 +147,7 @@ impl core::str::FromStr for DestinationHash {
             return Err(DestinationHashError::BadLength(bytes.len()));
         }
         let mut out = [0u8; DESTINATION_HASH_LENGTH];
-        for (i, pair) in bytes.chunks_exact(2).enumerate() {
+        for (i, pair) in bytes.as_chunks::<2>().0.iter().enumerate() {
             let hi = hex_val(pair[0]).ok_or(DestinationHashError::BadChar(i * 2))?;
             let lo = hex_val(pair[1]).ok_or(DestinationHashError::BadChar(i * 2 + 1))?;
             out[i] = (hi << 4) | lo;
