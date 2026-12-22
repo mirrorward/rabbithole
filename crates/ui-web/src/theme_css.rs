@@ -1180,7 +1180,7 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
 .rh-keeping{display:flex;flex-direction:column;gap:var(--rh-space-2);padding:.5rem var(--rh-space-4);border-bottom:1px solid color-mix(in srgb,var(--rh-text) 8%,transparent);font-size:var(--rh-font-sm)}\
 .rh-keeping-notes{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem var(--rh-space-3)}\
 .rh-keeping-note{margin:0;color:var(--rh-muted)}\
-.rh-keeping-toggle{margin-left:auto}.rh-chat:has(>.rh-keeping>.rh-keeping-notes:only-child>.rh-keeping-toggle:only-child[aria-expanded=false])>.rh-rooms{padding-right:9.5rem}.rh-keeping:has(>.rh-keeping-notes:only-child>.rh-keeping-toggle:only-child[aria-expanded=false]){position:absolute;top:0;right:0;padding:.45rem var(--rh-space-4);border:0}\
+.rh-keeping-toggle{margin-left:auto}.rh-chat:has(>.rh-rooms+.rh-keeping>.rh-keeping-notes:only-child>.rh-keeping-toggle:only-child[aria-expanded=false])>.rh-rooms{padding-right:9.5rem}.rh-rooms+.rh-keeping:has(>.rh-keeping-notes:only-child>.rh-keeping-toggle:only-child[aria-expanded=false]){position:absolute;top:0;right:0;padding:.45rem var(--rh-space-4);border:0}\
 .rh-keeping-panel{display:flex;flex-direction:column;gap:var(--rh-space-2)}\
 .rh-keeping-pace{display:flex;align-items:center;gap:var(--rh-space-2)}\
 .rh-keeping-pace .rh-input,.rh-keeping-mute{width:auto;padding:.3rem .5rem;font-size:var(--rh-font-sm)}\
@@ -1200,7 +1200,7 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
 .rh-room-invite{max-width:16rem}\
 .rh-check{display:flex;align-items:center;gap:.4rem;font-size:var(--rh-font-sm);color:var(--rh-muted)}\
 .rh-rooms{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rh-space-2);padding:.45rem var(--rh-space-4);border-bottom:1px solid color-mix(in srgb,var(--rh-text) 8%,transparent)}\
-.rh-rooms .rh-btn.ghost,.rh-art-areas .rh-btn.ghost{color:var(--rh-muted);border-color:color-mix(in srgb,var(--rh-text) 14%,transparent)}.rh-rooms .rh-btn.ghost:hover,.rh-art-areas .rh-btn.ghost:hover{color:var(--rh-text);border-color:color-mix(in srgb,var(--rh-text) 28%,transparent);background:color-mix(in srgb,var(--rh-text) 6%,transparent)}.rh-rooms .rh-btn[aria-selected=true]{border-color:color-mix(in srgb,var(--rh-accent) 45%,transparent);background:color-mix(in srgb,var(--rh-accent) 16%,transparent);color:var(--rh-accent)}\
+.rh-rooms .rh-btn.ghost,.rh-art-areas .rh-btn.ghost{color:var(--rh-muted);border-color:color-mix(in srgb,var(--rh-text) 14%,transparent)}.rh-rooms .rh-btn.ghost:not([aria-selected=true]):hover,.rh-art-areas .rh-btn.ghost:not([aria-selected=true]):hover{color:var(--rh-text);border-color:color-mix(in srgb,var(--rh-text) 28%,transparent);background:color-mix(in srgb,var(--rh-text) 6%,transparent)}.rh-rooms .rh-btn[aria-selected=true]{border-color:color-mix(in srgb,var(--rh-accent) 45%,transparent);background:color-mix(in srgb,var(--rh-accent) 16%,transparent);color:var(--rh-accent)}\
 .rh-rooms .rh-badge{margin-left:.35rem}\
 .rh-wish-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rh-space-2);margin:0 0 var(--rh-space-3)}.rh-adm-group-blurb+.rh-wish-tools{margin-top:var(--rh-space-3)}\
 .rh-wish-tools .rh-art-areas{margin:0;flex:1 1 auto}\
