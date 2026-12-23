@@ -70,11 +70,11 @@ async function prepareShell(response) {
   return buildOf(html);
 }
 
-// `fresh` starts a new probe instead of joining one in flight: a page asking
-// again (say, back online) must not get the answer of a probe begun offline.
-function refreshShell(fresh = false) {
-  if (!preparing || fresh) {
-    const probe = (async () => {
+// One shared refresh at a time, so two never race on the cache (one could
+// delete a bundle the other just restored).
+function refreshShell() {
+  if (!preparing) {
+    preparing = (async () => {
       let response;
       try { response = await network("/"); }
       catch (_) { return { reachable: false, ready: false, build: "" }; }
@@ -82,9 +82,7 @@ function refreshShell(fresh = false) {
       // Cache quota and an incomplete deploy are not network disconnection.
       try { return { reachable: true, ready: true, build: await prepareShell(response) }; }
       catch (_) { return { reachable: true, ready: false, build: "" }; }
-    })().finally(() => { if (preparing === probe) preparing = undefined; });
-    preparing = probe;
-    return probe;
+    })().finally(() => { preparing = undefined; });
   }
   return preparing;
 }
@@ -172,7 +170,11 @@ self.addEventListener("message", (event) => {
     event.waitUntil(self.skipWaiting());
   } else if (message.type === "RH_PWA_CHECK") {
     event.waitUntil((async () => {
-      const snapshot = await refreshShell(true);
+      let snapshot = await refreshShell();
+      // A check sent back online can join a refresh begun offline (its fetch
+      // may hang until the deadline) and get that stale "unreachable". That
+      // refresh has finished now, so one more starts afresh.
+      if (!snapshot.reachable) snapshot = await refreshShell();
       // `seq` lets the page drop an answer that arrives after a newer one.
       event.source.postMessage(JSON.stringify({ type: "RH_PWA_STATUS", seq: message.seq, reachable: snapshot.reachable,
         update: snapshot.ready && !!message.build && snapshot.build !== message.build,
