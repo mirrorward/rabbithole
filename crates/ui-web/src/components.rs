@@ -4344,18 +4344,28 @@ pub fn Dms() -> impl IntoView {
                                 move || state.with(|s| s.selected_dm.as_deref() == Some(id.as_str()))
                             };
                             let current = selected.clone();
-                            let class = move || {
-                                if selected() {
-                                    "rh-dm-peer active"
-                                } else {
-                                    "rh-dm-peer"
+                            // Unread rows read stronger, as in a mail
+                            // list: the preview is what is waiting.
+                            // Read live by id: the row is keyed by id
+                            // alone, so its `t` never sees the read.
+                            let waiting = {
+                                let id = id.clone();
+                                move || {
+                                    state.with(|s| {
+                                        s.dm_threads.iter().any(|d| d.id == id && d.unread > 0)
+                                    })
                                 }
+                            };
+                            let class = move || match (selected(), waiting()) {
+                                (true, _) => "rh-dm-peer active",
+                                (false, true) => "rh-dm-peer has-unread",
+                                (false, false) => "rh-dm-peer",
                             };
                             // The same warren mark the lobby and People use —
                             // the row used to draw an anonymous gradient blob.
                             let mark = crate::avatar::mark_svg(
                                 &crate::avatar::seed_for(None, &t.peer),
-                                26,
+                                30,
                             );
                             let (preview, when) = t
                                 .preview()

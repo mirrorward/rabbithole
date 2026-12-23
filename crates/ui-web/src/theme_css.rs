@@ -924,6 +924,8 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
 .rh-dm-when{font-size:var(--rh-font-xs);color:var(--rh-muted);font-variant-numeric:tabular-nums;font-weight:400}\
 .rh-dm-peer:hover{background:color-mix(in srgb,var(--rh-text) 6%,transparent)}\
 .rh-dm-peer.active{background:color-mix(in srgb,var(--rh-accent) 14%,transparent);color:var(--rh-accent);font-weight:600}\
+.rh-dm-peer.has-unread .rh-dm-preview{color:var(--rh-text);font-weight:500}\
+.rh-dm-peer.has-unread .rh-dm-when{color:var(--rh-accent);font-weight:600}\
 .rh-member-link{flex-direction:row;align-items:center;gap:.6rem;padding:.45rem .6rem;min-height:2.6rem}\
 .rh-member-link .rh-mark{border-radius:6px}\
 .rh-member-avatar{position:relative;flex:none;display:grid}\
