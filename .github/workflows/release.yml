@@ -38,7 +38,9 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             archive: tar.gz
-          - os: macos-13
+          # Intel macOS cross-compiles on the Apple silicon runner: the
+          # macos-13 Intel image is retired, so jobs on it queue forever.
+          - os: macos-latest
             target: x86_64-apple-darwin
             archive: tar.gz
           - os: windows-latest
@@ -104,13 +106,18 @@ jobs:
       # keeping a debian/ tree, an APKBUILD and a .spec in parallel.
       - name: Build distro packages
         if: matrix.packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # dpkg's own architecture name is what nfpm's .deb assets use, so
           # this resolves on both amd64 and arm64 runners without a case.
           arch="$(dpkg --print-architecture)"
+          # nfpm's asset names carry the version (nfpm_2.x.y_amd64.deb), so
+          # there is no stable "latest/download" URL; look the tag up first.
+          tag="$(gh release view --repo goreleaser/nfpm --json tagName --jq .tagName)"
           curl -sfL -o /tmp/nfpm.deb \
-            "https://github.com/goreleaser/nfpm/releases/latest/download/nfpm_${arch}.deb"
+            "https://github.com/goreleaser/nfpm/releases/download/${tag}/nfpm_${tag#v}_${arch}.deb"
           sudo dpkg -i /tmp/nfpm.deb
           PKG_TARGET="${{ matrix.target }}" scripts/package.sh
 

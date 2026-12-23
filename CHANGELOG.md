@@ -33,6 +33,19 @@ message families were first defined.
   `#[non_exhaustive]` discipline, and the registry-golden tripwire).
 - This changelog.
 
+## [0.269.1] - 2026-12-22
+
+Completes the 0.269.0 release, whose musl, arm64 Linux and macOS builds did
+not publish. Same upgrade notes as 0.269.0: Rust 1.94 or newer, and back up a
+burrow's data before updating.
+
+- **Release builds:** distro packages download nfpm by its versioned asset
+  name, and Intel macOS builds on the Apple silicon runner (the macos-13 image
+  is retired), so every platform publishes again (#13).
+- **Web client, Settings:** dropdowns share the app's select styling, Reset
+  appearance is a clear neutral button, and the burrow theme notes sit with
+  their row (#13).
+
 ## [0.269.0] - 2026-12-22
 
 **Upgrading:** building from source now needs **Rust 1.94** or newer. This
