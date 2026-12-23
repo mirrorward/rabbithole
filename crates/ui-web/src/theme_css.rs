@@ -926,6 +926,11 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
 .rh-dm-peer.active{background:color-mix(in srgb,var(--rh-accent) 14%,transparent);color:var(--rh-accent);font-weight:600}\
 .rh-member-link{flex-direction:row;align-items:center;gap:.6rem;padding:.45rem .6rem;min-height:2.6rem}\
 .rh-member-link .rh-mark{border-radius:6px}\
+.rh-member-avatar{position:relative;flex:none;display:grid}\
+.rh-member-avatar .rh-mark svg{display:block;border-radius:6px}\
+.rh-member-avatar .rh-dot{position:absolute;right:-.2rem;bottom:-.15rem;box-shadow:0 0 0 2px var(--rh-bg)}\
+.rh-member-text{display:flex;flex-direction:column;gap:.05rem;min-width:0}\
+.rh-member-text .rh-member-name,.rh-member-text .rh-member-handle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\
 .rh-member-name{font-weight:600}\
 .rh-members{max-width:24rem;border-right:1px solid color-mix(in srgb,var(--rh-text) 8%,transparent);display:flex;flex-direction:column;gap:var(--rh-space-3)}\
 .rh-card{background:var(--rh-surface);border-radius:var(--rh-radius-xl);padding:var(--rh-space-6);border:1px solid color-mix(in srgb,var(--rh-text) 8%,transparent);box-shadow:var(--rh-shadow-2)}\
