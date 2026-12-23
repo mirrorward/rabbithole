@@ -55,8 +55,11 @@ mkdir -p dist
 # Render the config rather than relying on nfpm's own ${VAR} expansion, which
 # does not reach `contents[].src`. One substitution pass, one temp file, no
 # guessing about which fields interpolate.
-rendered="$(mktemp -t nfpm-rabbithole)"
-trap 'rm -f "$rendered"' EXIT
+# A temp directory rather than `mktemp -t name`: GNU mktemp rejects a
+# template without X's (BSD accepts it), which broke the Linux release jobs.
+render_dir="$(mktemp -d "${TMPDIR:-/tmp}/nfpm-rabbithole.XXXXXX")"
+trap 'rm -rf "$render_dir"' EXIT
+rendered="$render_dir/nfpm.yaml"
 sed -e "s|\${PKG_BIN_DIR}|$PKG_BIN_DIR|g" \
     -e "s|\${PKG_VERSION}|$PKG_VERSION|g" \
     -e "s|\${PKG_ARCH}|$PKG_ARCH|g" \

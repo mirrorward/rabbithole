@@ -33,6 +33,16 @@ message families were first defined.
   `#[non_exhaustive]` discipline, and the registry-golden tripwire).
 - This changelog.
 
+## [0.269.2] - 2026-12-23
+
+Publishes the musl and arm64 Linux builds and the deb, apk and rpm packages,
+which 0.269.1 still missed. Same upgrade notes as 0.269.0: Rust 1.94 or newer,
+and back up a burrow's data before updating.
+
+- **Release builds:** `scripts/package.sh` renders the nfpm config into a
+  temp directory, because GNU `mktemp -t` rejects a template without X's
+  (#14).
+
 ## [0.269.1] - 2026-12-22
 
 Completes the 0.269.0 release, whose musl, arm64 Linux and macOS builds did
