@@ -876,6 +876,9 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
    vocabulary as the thread list and the file table, everywhere. */\
 .rh-board-link,.rh-thread-link,.rh-member-link,.rh-file-link,.rh-station-link{display:flex;flex-direction:column;gap:.15rem;width:100%;text-align:left;text-decoration:none;font:inherit;cursor:pointer;background:transparent;color:var(--rh-text);border:0;border-bottom:1px solid color-mix(in srgb,var(--rh-text) 6%,transparent);border-radius:0;padding:.5rem .6rem;transition:background-color .12s ease}\
 .rh-row{flex-direction:row;align-items:center;gap:var(--rh-space-3);min-height:2.6rem}\
+.rh-board-link.rh-row::after{content:'';flex:none;width:.42rem;height:.42rem;margin:0 .4rem 0 .1rem;border-top:1.5px solid var(--rh-muted);border-right:1.5px solid var(--rh-muted);transform:translateX(-.2rem) rotate(45deg);opacity:0;transition:opacity .13s ease,transform .13s ease}\
+.rh-board-link.rh-row:hover::after,.rh-board-link.rh-row:focus-visible::after{opacity:.85;transform:translateX(0) rotate(45deg)}\
+@media (hover:none){.rh-board-link.rh-row::after{opacity:.55;transform:rotate(45deg)}}\
 .rh-row-icon{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:.5rem;background:color-mix(in srgb,var(--rh-accent) 9%,transparent);color:var(--rh-accent)}\
 .rh-row-icon svg{width:16px;height:16px}\
 .rh-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.05rem}\
