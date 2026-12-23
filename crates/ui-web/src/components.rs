@@ -139,9 +139,47 @@ fn SectionStrip() -> impl IntoView {
     let location = leptos_router::use_location();
     let in_burrow = move || scope_of(&location.pathname.get()) == Scope::Burrow;
     let is_admin = move || app.focused_tracked().is_admin.get();
+    let strip_ref = create_node_ref::<leptos::html::Nav>();
+    // Keep the current section's chip in view. The strip scrolls sideways
+    // and starts at Lobby, so opening Files or Wishes from elsewhere left
+    // the highlighted chip off the right edge, as if no section were open.
+    // Direct scrollLeft math (as in the palette) so only the strip moves,
+    // never the page.
+    #[cfg(target_arch = "wasm32")]
+    create_effect(move |_| {
+        let path = location.pathname.get();
+        let Some(strip) = strip_ref.get() else { return };
+        let chips = strip.children();
+        for i in 0..chips.length() {
+            use wasm_bindgen::JsCast;
+            let Some(chip) = chips
+                .item(i)
+                .and_then(|c| c.dyn_into::<web_sys::HtmlElement>().ok())
+            else {
+                continue;
+            };
+            let Some(href) = chip.get_attribute("href") else {
+                continue;
+            };
+            if path != href && !path.starts_with(&format!("{href}/")) {
+                continue;
+            }
+            let (left, width) = (chip.offset_left(), chip.offset_width());
+            let (view_left, view_w) = (strip.scroll_left(), strip.client_width());
+            // Leave a little room past the chip so its neighbour peeks in
+            // and the strip still reads as scrollable.
+            let pad = 24;
+            if left - pad < view_left {
+                strip.set_scroll_left((left - pad).max(0));
+            } else if left + width + pad > view_left + view_w {
+                strip.set_scroll_left(left + width + pad - view_w);
+            }
+            break;
+        }
+    });
     view! {
         <Show when=in_burrow fallback=|| ()>
-            <nav class="rh-section-strip" aria-label="Sections">
+            <nav class="rh-section-strip" aria-label="Sections" node_ref=strip_ref>
                 <For
                     each=|| sections_for(Scope::Burrow).to_vec()
                     key=|s| s.route
