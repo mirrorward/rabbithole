@@ -70,9 +70,11 @@ async function prepareShell(response) {
   return buildOf(html);
 }
 
-function refreshShell() {
-  if (!preparing) {
-    preparing = (async () => {
+// `fresh` starts a new probe instead of joining one in flight: a page asking
+// again (say, back online) must not get the answer of a probe begun offline.
+function refreshShell(fresh = false) {
+  if (!preparing || fresh) {
+    const probe = (async () => {
       let response;
       try { response = await network("/"); }
       catch (_) { return { reachable: false, ready: false, build: "" }; }
@@ -80,7 +82,9 @@ function refreshShell() {
       // Cache quota and an incomplete deploy are not network disconnection.
       try { return { reachable: true, ready: true, build: await prepareShell(response) }; }
       catch (_) { return { reachable: true, ready: false, build: "" }; }
-    })().finally(() => { preparing = undefined; });
+    })().finally(() => { if (preparing === probe) preparing = undefined; });
+    preparing = probe;
+    return probe;
   }
   return preparing;
 }
@@ -168,8 +172,9 @@ self.addEventListener("message", (event) => {
     event.waitUntil(self.skipWaiting());
   } else if (message.type === "RH_PWA_CHECK") {
     event.waitUntil((async () => {
-      const snapshot = await refreshShell();
-      event.source.postMessage(JSON.stringify({ type: "RH_PWA_STATUS", reachable: snapshot.reachable,
+      const snapshot = await refreshShell(true);
+      // `seq` lets the page drop an answer that arrives after a newer one.
+      event.source.postMessage(JSON.stringify({ type: "RH_PWA_STATUS", seq: message.seq, reachable: snapshot.reachable,
         update: snapshot.ready && !!message.build && snapshot.build !== message.build,
         cached: !!(await savedShell()) }));
     })());

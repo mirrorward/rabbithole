@@ -222,6 +222,12 @@ mod browser {
         controlled: Cell<bool>,
         reload_requested: Cell<bool>,
         alive: Cell<bool>,
+        /// The number of the last check sent, and of the newest answer used.
+        /// A check made while offline can be answered after a later one made
+        /// back online (its fetch hangs until the worker's deadline), and that
+        /// stale "unreachable" must not bring the offline notice back.
+        checks_sent: Cell<u64>,
+        newest_answer: Cell<u64>,
     }
 
     impl Runtime {
@@ -277,7 +283,10 @@ mod browser {
 
         fn check(&self) {
             if let Some(controller) = self.container.controller() {
-                let message = serde_json::json!({ "type": "RH_PWA_CHECK", "build": self.build });
+                let seq = self.checks_sent.get() + 1;
+                self.checks_sent.set(seq);
+                let message =
+                    serde_json::json!({ "type": "RH_PWA_CHECK", "build": self.build, "seq": seq });
                 let _ = controller.post_message(&JsValue::from_str(&message.to_string()));
             }
             if let Some(registration) = self.registration.borrow().as_ref() {
@@ -339,6 +348,8 @@ mod browser {
             cached_document,
             reload_requested: Cell::new(false),
             alive: Cell::new(true),
+            checks_sent: Cell::new(0),
+            newest_answer: Cell::new(0),
         });
         CURRENT.with(|current| *current.borrow_mut() = Some(Rc::downgrade(&this)));
         this.listen(this.container.as_ref(), "message", |this, event| {
@@ -364,6 +375,12 @@ mod browser {
             let Some(reachable) = message["reachable"].as_bool() else {
                 return;
             };
+            if let Some(seq) = message["seq"].as_u64() {
+                if seq < this.newest_answer.get() {
+                    return;
+                }
+                this.newest_answer.set(seq);
+            }
             this.state.update(|s| {
                 s.checked(
                     reachable,
