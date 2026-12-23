@@ -4346,16 +4346,30 @@ pub fn Dms() -> impl IntoView {
                             let current = selected.clone();
                             // Unread rows read stronger, as in a mail
                             // list: the preview is what is waiting.
-                            // Read live by id: the row is keyed by id
-                            // alone, so its `t` never sees the read.
-                            let waiting = {
+                            // The preview, its time and the unread count, read
+                            // live by id. The row is keyed by id alone (so a
+                            // focused row survives a new message), and its `t`
+                            // is the thread as it was when the row mounted.
+                            let live = {
                                 let id = id.clone();
-                                move || {
+                                create_memo(move |_| {
                                     state.with(|s| {
-                                        s.dm_threads.iter().any(|d| d.id == id && d.unread > 0)
+                                        s.dm_threads.iter().find(|d| d.id == id).map_or(
+                                            (String::new(), None, 0),
+                                            |d| {
+                                                let (text, at) = d
+                                                    .preview()
+                                                    .map(|(text, at)| (text.to_string(), at))
+                                                    .unwrap_or_default();
+                                                let when = (at != 0)
+                                                    .then(|| crate::clock::local_hhmm(at));
+                                                (text, when, d.unread)
+                                            },
+                                        )
                                     })
-                                }
+                                })
                             };
+                            let waiting = move || live.with(|l| l.2 > 0);
                             let class = move || match (selected(), waiting()) {
                                 (true, _) => "rh-dm-peer active",
                                 (false, true) => "rh-dm-peer has-unread",
@@ -4367,13 +4381,6 @@ pub fn Dms() -> impl IntoView {
                                 &crate::avatar::seed_for(None, &t.peer),
                                 30,
                             );
-                            let (preview, when) = t
-                                .preview()
-                                .map(|(text, at)| (text.to_string(), at))
-                                .unwrap_or_default();
-                            let when = (when != 0).then(|| crate::clock::local_hhmm(when));
-                            let pip = crate::state::unread_badge(t.unread as usize);
-                            let unread = t.unread;
                             view! {
                                 <li>
                                     <button
@@ -4385,15 +4392,23 @@ pub fn Dms() -> impl IntoView {
                                         <span class="rh-mark rh-dm-mark" inner_html=mark></span>
                                         <span class="rh-dm-main">
                                             <span class="rh-dm-name">{t.peer}</span>
-                                            {(!preview.is_empty()).then(|| view! {
-                                                <span class="rh-dm-preview">{preview}</span>
-                                            })}
+                                            {move || {
+                                                let preview = live.with(|l| l.0.clone());
+                                                (!preview.is_empty()).then(|| view! {
+                                                    <span class="rh-dm-preview">{preview}</span>
+                                                })
+                                            }}
                                         </span>
                                         <span class="rh-dm-side">
-                                            {when.map(|w| view! { <span class="rh-dm-when">{w}</span> })}
-                                            {pip.map(|b| view! {
-                                                <span class="rh-pip" aria-label=format!("{unread} unread")>{b}</span>
+                                            {move || live.with(|l| l.1.clone()).map(|w| view! {
+                                                <span class="rh-dm-when">{w}</span>
                                             })}
+                                            {move || {
+                                                let unread = live.with(|l| l.2);
+                                                crate::state::unread_badge(unread as usize).map(|b| view! {
+                                                    <span class="rh-pip" aria-label=format!("{unread} unread")>{b}</span>
+                                                })
+                                            }}
                                         </span>
                                     </button>
                                 </li>
