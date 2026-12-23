@@ -33,6 +33,24 @@ message families were first defined.
   `#[non_exhaustive]` discipline, and the registry-golden tripwire).
 - This changelog.
 
+## [0.269.3] - 2026-12-23
+
+Web client polish and two fixes. Same upgrade notes as 0.269.0: Rust 1.94 or
+newer, and back up a burrow's data before updating.
+
+- **Phone:** the section strip keeps the current section's chip in view (#17).
+- **Wishing Well:** status badges are coloured by state, and the secondary
+  actions are quieter (#18).
+- **Radio:** the station list marks the station the player is showing (#19).
+- **Directory:** presence sits on the member's avatar, with the handle under
+  the name (#21).
+- **DMs:** unread conversations stand out, and a row's preview, time and
+  unread badge now update live, so the badge clears once read (#22).
+- **Fix:** a stale offline answer no longer keeps the "saved copy" notice up
+  after the app is back online (#20).
+- Files and boards on phones: empty detail panes are hidden, and board rows
+  show a chevron (#15, #16).
+
 ## [0.269.2] - 2026-12-23
 
 Publishes the musl and arm64 Linux builds and the deb, apk and rpm packages,
