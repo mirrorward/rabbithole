@@ -890,6 +890,7 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
    hyperlink. Instant, untransitioned -- also right under reduced motion. */\
 .rh-board-link:active,.rh-thread-link:active,.rh-member-link:active,.rh-file-link:active,.rh-station-link:active,.rh-subnav-link:active,.rh-dm-peer:active,.rh-crumb:active,.rh-format-btn:active,.rh-glass-row:active,.rh-palette-item:active,.rh-back:active{background:color-mix(in srgb,var(--rh-text) 10%,transparent)}\
 .rh-thread-link.active,.rh-file-link.active,.rh-station-link.active{border-color:var(--rh-accent);box-shadow:0 0 0 1px var(--rh-accent),var(--rh-shadow-2)}\
+.rh-station-link.active{border-radius:var(--rh-radius-sm);background:color-mix(in srgb,var(--rh-accent) 8%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--rh-accent) 70%,transparent)}\
 .rh-board-name,.rh-thread-title{font-weight:600;color:var(--rh-text);font-size:var(--rh-font-size)}\
 .rh-board-desc,.rh-thread-author,.rh-member-handle{font-size:var(--rh-font-xs);color:var(--rh-muted)}\
 .rh-back-icon,.rh-btn-icon,.rh-inline-icon{display:inline-flex;line-height:0;vertical-align:-.15em}\

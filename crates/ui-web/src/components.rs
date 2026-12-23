@@ -5566,7 +5566,19 @@ pub fn Radio() -> impl IntoView {
                                 let slug = s.station.clone();
                                 let selected = {
                                     let slug = slug.clone();
-                                    move || prefs.with(|p| p.station.as_deref() == Some(slug.as_str()))
+                                    // The same station the player shows: the
+                                    // one picked, else whatever is on the air,
+                                    // so the list always marks what is playing.
+                                    move || {
+                                        radio.with(|r| {
+                                            prefs
+                                                .with(|p| p.station.clone())
+                                                .filter(|picked| r.get(picked).is_some())
+                                                .or_else(|| r.on_air().map(|s| s.station.clone()))
+                                        })
+                                        .as_deref()
+                                            == Some(slug.as_str())
+                                    }
                                 };
                                 let current = selected.clone();
                                 let class = move || {
