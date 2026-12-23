@@ -70,6 +70,8 @@ async function prepareShell(response) {
   return buildOf(html);
 }
 
+// One shared refresh at a time, so two never race on the cache (one could
+// delete a bundle the other just restored).
 function refreshShell() {
   if (!preparing) {
     preparing = (async () => {
@@ -168,8 +170,13 @@ self.addEventListener("message", (event) => {
     event.waitUntil(self.skipWaiting());
   } else if (message.type === "RH_PWA_CHECK") {
     event.waitUntil((async () => {
-      const snapshot = await refreshShell();
-      event.source.postMessage(JSON.stringify({ type: "RH_PWA_STATUS", reachable: snapshot.reachable,
+      let snapshot = await refreshShell();
+      // A check sent back online can join a refresh begun offline (its fetch
+      // may hang until the deadline) and get that stale "unreachable". That
+      // refresh has finished now, so one more starts afresh.
+      if (!snapshot.reachable) snapshot = await refreshShell();
+      // `seq` lets the page drop an answer that arrives after a newer one.
+      event.source.postMessage(JSON.stringify({ type: "RH_PWA_STATUS", seq: message.seq, reachable: snapshot.reachable,
         update: snapshot.ready && !!message.build && snapshot.build !== message.build,
         cached: !!(await savedShell()) }));
     })());
