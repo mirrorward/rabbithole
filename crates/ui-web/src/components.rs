@@ -185,13 +185,21 @@ fn SectionStrip() -> impl IntoView {
     // DOM element, never a signal.
     #[cfg(target_arch = "wasm32")]
     {
-        create_render_effect(move |_| {
+        // Keyed on (path, admin, mounted): a reconnect re-writes `is_admin`
+        // with the same role, and that must not yank a strip the reader
+        // has scrolled by hand back to the current chip.
+        create_render_effect(move |prev: Option<(String, bool, bool)>| {
             let path = location.pathname.get();
-            let _ = is_admin();
-            if let Some(strip) = strip_ref.get() {
-                let strip: web_sys::HtmlElement = (*strip).clone();
-                request_animation_frame(move || reveal_current_chip(&strip, &path));
+            let admin = is_admin();
+            let strip = strip_ref.get();
+            let key = (path.clone(), admin, strip.is_some());
+            if prev.as_ref() != Some(&key) {
+                if let Some(strip) = strip {
+                    let strip: web_sys::HtmlElement = (*strip).clone();
+                    request_animation_frame(move || reveal_current_chip(&strip, &path));
+                }
             }
+            key
         });
         // A rotation or resize changes the strip's width: re-reveal then too.
         let handle = window_event_listener(leptos::ev::resize, move |_| {
