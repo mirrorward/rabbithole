@@ -127,6 +127,39 @@ fn section_unread(app: AppState, route: &'static str) -> Option<Signal<u64>> {
     }
 }
 
+/// Scroll the phone section strip so the chip for `path` is fully visible,
+/// with a little of its neighbour showing so the strip still reads as
+/// scrollable. Direct `scrollLeft` math (as in the palette) so only the
+/// strip moves, never the page.
+#[cfg(target_arch = "wasm32")]
+fn reveal_current_chip(strip: &web_sys::HtmlElement, path: &str) {
+    use wasm_bindgen::JsCast;
+    let chips = strip.children();
+    for i in 0..chips.length() {
+        let Some(chip) = chips
+            .item(i)
+            .and_then(|c| c.dyn_into::<web_sys::HtmlElement>().ok())
+        else {
+            continue;
+        };
+        let Some(href) = chip.get_attribute("href") else {
+            continue;
+        };
+        if path != href && !path.starts_with(&format!("{href}/")) {
+            continue;
+        }
+        let (left, width) = (chip.offset_left(), chip.offset_width());
+        let (view_left, view_w) = (strip.scroll_left(), strip.client_width());
+        let pad = 24;
+        if left - pad < view_left {
+            strip.set_scroll_left((left - pad).max(0));
+        } else if left + width + pad > view_left + view_w {
+            strip.set_scroll_left(left + width + pad - view_w);
+        }
+        return;
+    }
+}
+
 /// The burrow's sections as a scrolling strip of chips under the header.
 /// Phones only (the stylesheet hides it wider, where the sidebar lists the
 /// same sections): a burrow has eight sections and a phone's bottom bar has
@@ -139,9 +172,46 @@ fn SectionStrip() -> impl IntoView {
     let location = leptos_router::use_location();
     let in_burrow = move || scope_of(&location.pathname.get()) == Scope::Burrow;
     let is_admin = move || app.focused_tracked().is_admin.get();
+    let strip_ref = create_node_ref::<leptos::html::Nav>();
+    // Keep the current section's chip in view. The strip scrolls sideways
+    // and starts at Lobby, so opening Files or Wishes from elsewhere left
+    // the highlighted chip off the right edge, as if no section were open.
+    //
+    // A *render* effect, as in `scroll.rs`: the strip remounts with the
+    // routed tree, and a queued `create_effect` disposed before its first
+    // run panics with `OwnerDisposed`. The measuring itself waits a frame,
+    // so it reads laid-out chips (and the Admin chip, which mounts once the
+    // role arrives: `is_admin` is tracked for that), and it only holds the
+    // DOM element, never a signal.
+    #[cfg(target_arch = "wasm32")]
+    {
+        // Keyed on (path, admin, mounted): a reconnect re-writes `is_admin`
+        // with the same role, and that must not yank a strip the reader
+        // has scrolled by hand back to the current chip.
+        create_render_effect(move |prev: Option<(String, bool, bool)>| {
+            let path = location.pathname.get();
+            let admin = is_admin();
+            let strip = strip_ref.get();
+            let key = (path.clone(), admin, strip.is_some());
+            if prev.as_ref() != Some(&key) {
+                if let Some(strip) = strip {
+                    let strip: web_sys::HtmlElement = (*strip).clone();
+                    request_animation_frame(move || reveal_current_chip(&strip, &path));
+                }
+            }
+            key
+        });
+        // A rotation or resize changes the strip's width: re-reveal then too.
+        let handle = window_event_listener(leptos::ev::resize, move |_| {
+            if let Some(strip) = strip_ref.get_untracked() {
+                reveal_current_chip(&strip, &location.pathname.get_untracked());
+            }
+        });
+        on_cleanup(move || handle.remove());
+    }
     view! {
         <Show when=in_burrow fallback=|| ()>
-            <nav class="rh-section-strip" aria-label="Sections">
+            <nav class="rh-section-strip" aria-label="Sections" node_ref=strip_ref>
                 <For
                     each=|| sections_for(Scope::Burrow).to_vec()
                     key=|s| s.route
