@@ -4600,11 +4600,18 @@ pub fn Directory() -> impl IntoView {
                                         tabindex="-1"
                                         on:click=move |_| app.select_member(&handle)
                                     >
-                                        <span class="rh-mark" inner_html=crate::avatar::mark_svg(&crate::avatar::seed_for(None, &m.handle), 22)></span>
-                                        <span class=dot aria-hidden="true"></span>
+                                        // Presence sits on the avatar's corner, as
+                                        // in the burrow rail, and the handle under
+                                        // the name, like a file area's line.
+                                        <span class="rh-member-avatar">
+                                            <span class="rh-mark" inner_html=crate::avatar::mark_svg(&crate::avatar::seed_for(None, &m.handle), 30)></span>
+                                            <span class=dot aria-hidden="true"></span>
+                                        </span>
                                         <span class="rh-visually-hidden">{spoken}</span>
-                                        <span class="rh-member-name">{m.display_name}</span>
-                                        <span class="rh-member-handle">"@"{m.handle}</span>
+                                        <span class="rh-member-text">
+                                            <span class="rh-member-name">{m.display_name}</span>
+                                            <span class="rh-member-handle">"@"{m.handle}</span>
+                                        </span>
                                     </button>
                                 </li>
                             }
