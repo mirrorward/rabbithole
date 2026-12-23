@@ -1219,6 +1219,8 @@ html.rh-fullscreen .rh-app.native .rh-connect .rh-glass-head{padding-top:var(--r
 .rh-wish-meta{margin:0;color:var(--rh-muted);font-size:var(--rh-font-xs)}\
 .rh-wish-done{margin:0;font-size:var(--rh-font-xs);color:var(--rh-brand)}\
 .rh-wish .rh-wish-tools{margin:.1rem 0 0}\
+.rh-wish-status.is-claimed{color:var(--rh-accent);background:color-mix(in srgb,var(--rh-accent) 14%,transparent)}.rh-wish-status.is-granted{color:color-mix(in srgb,#3fbf7f 62%,var(--rh-text));background:color-mix(in srgb,#3fbf7f 16%,transparent)}.rh-wish-status.is-declined{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rh-muted) 40%,transparent)}\
+.rh-wish-tools .rh-btn.ghost.rh-wish-secondary{color:var(--rh-muted);border-color:color-mix(in srgb,var(--rh-text) 16%,transparent)}.rh-wish-tools .rh-btn.ghost.rh-wish-secondary:hover{color:var(--rh-text);border-color:color-mix(in srgb,var(--rh-text) 30%,transparent);background:color-mix(in srgb,var(--rh-text) 5%,transparent)}\
 .rh-art-areas{display:flex;flex-wrap:wrap;gap:var(--rh-space-2);margin:0 0 var(--rh-space-3)}\
 .rh-art-list{list-style:none;display:flex;flex-wrap:wrap;gap:var(--rh-space-2);margin:0 0 var(--rh-space-3);padding:0}\
 .rh-art-list .rh-btn[aria-pressed=true],.rh-art-areas .rh-btn[aria-selected=true]{border-color:color-mix(in srgb,var(--rh-accent) 45%,transparent);background:color-mix(in srgb,var(--rh-accent) 16%,transparent);color:var(--rh-accent)}\

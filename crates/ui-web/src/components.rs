@@ -6919,7 +6919,15 @@ pub fn WishingWell() -> impl IntoView {
                                         <div class="rh-wish-head">
                                             <span class="rh-wish-title">{w.title.clone()}</span>
                                             <span class="rh-badge">{kind_label(w.kind)}</span>
-                                            <span class="rh-badge">{status_label(w.status)}</span>
+                                            <span class=format!(
+                                                "rh-badge rh-wish-status {}",
+                                                match w.status {
+                                                    status::CLAIMED => "is-claimed",
+                                                    status::FULFILLED => "is-granted",
+                                                    status::DECLINED => "is-declined",
+                                                    _ => "is-open",
+                                                },
+                                            )>{status_label(w.status)}</span>
                                         </div>
                                         <Show
                                             when={
@@ -6959,7 +6967,7 @@ pub fn WishingWell() -> impl IntoView {
                                                 <Show when=move || open fallback=|| ()>
                                                     <button
                                                         type="button"
-                                                        class="rh-btn ghost small"
+                                                        class="rh-btn ghost small rh-wish-secondary"
                                                         on:click=move |_| {
                                                             app.set_wish_status(
                                                                 id,
@@ -6974,7 +6982,7 @@ pub fn WishingWell() -> impl IntoView {
                                                 <Show when=move || !settled fallback=|| ()>
                                                     <button
                                                         type="button"
-                                                        class="rh-btn ghost small"
+                                                        class="rh-btn ghost small rh-wish-secondary"
                                                         on:click=move |_| {
                                                             app.set_wish_status(
                                                                 id,
